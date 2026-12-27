@@ -5,7 +5,7 @@ import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { ScrollArea } from '../components/ui/scroll-area';
-import { Upload, Send, Sparkles, Info, ChevronRight, CheckCircle2, Zap, ArrowLeft } from 'lucide-react';
+import { Upload, Send, Sparkles, Info, ChevronRight, CheckCircle2, Zap, ArrowLeft, Camera, X, Stethoscope } from 'lucide-react';
 import { ChlorobiotoaLogo } from '../components/ChlorobiotoaLogo';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -14,6 +14,13 @@ interface PlantInfo {
   commonName: string;
   scientificName: string;
   familyName: string;
+}
+
+interface DiseaseInfo {
+  status: 'healthy' | 'diseased' | 'uncertain';
+  name: string;
+  description: string;
+  confidence: string;
 }
 
 interface ChatMessage {
@@ -68,6 +75,7 @@ async function apiClearSession(sessionId: string): Promise<void> {
 
 export function PlantIdentifier() {
   const navigate = useNavigate();
+  const isGuest = localStorage.getItem('isGuest') === 'true';
 
   // Image & session
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
@@ -75,6 +83,7 @@ export function PlantIdentifier() {
 
   // Plant data
   const [plantInfo, setPlantInfo] = useState<PlantInfo | null>(null);
+  const [diseaseInfo, setDiseaseInfo] = useState<DiseaseInfo | null>(null);
 
   // Chat
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -86,9 +95,13 @@ export function PlantIdentifier() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
 
   // Mouse parallax for logo
   const mouseX = useMotionValue(0);
@@ -111,6 +124,51 @@ export function PlantIdentifier() {
       scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
   }, [chatMessages, isTyping]);
+
+  // Camera lifecycle
+  useEffect(() => {
+    if (!isCameraOpen) return;
+
+    let isActive = true;
+    setCameraError(null);
+
+    const startCamera = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError('Camera access is not supported by this browser.');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false,
+        });
+
+        if (!isActive) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
+
+        cameraStreamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play();
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unable to access the camera.';
+        setCameraError(message);
+      }
+    };
+
+    void startCamera();
+
+    return () => {
+      isActive = false;
+      cameraStreamRef.current?.getTracks().forEach(track => track.stop());
+      cameraStreamRef.current = null;
+      if (videoRef.current) videoRef.current.srcObject = null;
+    };
+  }, [isCameraOpen]);
 
   // ── Drag handlers ──────────────────────────────────────────────────────────
 
@@ -146,6 +204,39 @@ export function PlantIdentifier() {
     if (file) processImage(file);
   };
 
+  const handleTakePhoto = async () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      setCameraError('The camera is not ready yet. Please wait a moment.');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext('2d');
+    if (!context) {
+      setCameraError('Unable to capture a photo in this browser.');
+      return;
+    }
+
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>(resolve =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.92)
+    );
+
+    if (!blob) {
+      setCameraError('Unable to capture a photo. Please try again.');
+      return;
+    }
+
+    const file = new File([blob], `plant-photo-${Date.now()}.jpg`, {
+      type: 'image/jpeg',
+    });
+    setIsCameraOpen(false);
+    void processImage(file);
+  };
+
   // ── Core: process image ────────────────────────────────────────────────────
 
   const processImage = async (file: File) => {
@@ -163,6 +254,7 @@ export function PlantIdentifier() {
     setIsIdentifying(true);
     setChatMessages([]);
     setPlantInfo(null);
+    setDiseaseInfo(null);
     setShowSuccess(false);
     setError(null);
 
@@ -184,9 +276,13 @@ Respond ONLY with a valid JSON object in this exact format, no markdown, no extr
   "commonName": "Common name of the plant",
   "scientificName": "Scientific name in italics format",
   "familyName": "Plant family name",
-  "greeting": "One friendly sentence identifying the plant and inviting the user to ask questions about it"
+  "diseaseStatus": "healthy",
+  "diseaseName": "No visible disease",
+  "diseaseDescription": "A concise explanation of the visible plant health or suspected disease",
+  "diseaseConfidence": "High",
+  "greeting": "One friendly sentence identifying the plant, summarizing the disease status, and inviting the user to ask questions about it"
 }
-If you cannot identify a plant in the image, use "Unknown Plant" for the names and explain in the greeting.`;
+Use "diseased" when visible symptoms suggest a disease, "healthy" when no visible disease is apparent, and "uncertain" when the image is unclear. Use "Unknown Plant" for the plant names and "uncertain" for diseaseStatus when you cannot identify a plant in the image.`;
 
       const rawAnswer = await apiSendMessage(sid, identifyPrompt);
 
@@ -202,6 +298,20 @@ If you cannot identify a plant in the image, use "Unknown Plant" for the names a
         commonName: parsed.commonName || 'Unknown Plant',
         scientificName: parsed.scientificName || '—',
         familyName: parsed.familyName || '—',
+      });
+
+      const diseaseStatus =
+        parsed.diseaseStatus === 'diseased' ||
+        parsed.diseaseStatus === 'healthy' ||
+        parsed.diseaseStatus === 'uncertain'
+          ? parsed.diseaseStatus
+          : 'uncertain';
+
+      setDiseaseInfo({
+        status: diseaseStatus,
+        name: parsed.diseaseName || 'Unable to determine',
+        description: parsed.diseaseDescription || 'The image does not provide enough information to assess plant health.',
+        confidence: parsed.diseaseConfidence || 'Low',
       });
 
       setShowSuccess(true);
@@ -273,6 +383,7 @@ If you cannot identify a plant in the image, use "Unknown Plant" for the names a
     setSessionId(null);
     setUploadedImage(null);
     setPlantInfo(null);
+    setDiseaseInfo(null);
     setChatMessages([]);
     setInputMessage('');
     setError(null);
@@ -334,6 +445,77 @@ If you cannot identify a plant in the image, use "Unknown Plant" for the names a
         )}
       </AnimatePresence>
 
+      {/* Camera modal */}
+      <AnimatePresence>
+        {isCameraOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Take a plant photo"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.92 }}
+              className="w-full max-w-xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                <div>
+                  <h2 className="font-semibold text-gray-800">Take a plant photo</h2>
+                  <p className="text-sm text-gray-500">Center the plant in the frame</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsCameraOpen(false)}
+                  className="rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-800"
+                  aria-label="Close camera"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="relative aspect-[4/3] bg-gray-950">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  muted
+                  playsInline
+                  className="h-full w-full object-cover"
+                />
+                {cameraError && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gray-950 p-8 text-center">
+                    <p className="max-w-sm text-sm text-white">{cameraError}</p>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-center gap-3 p-5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsCameraOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => void handleTakePhoto()}
+                  disabled={Boolean(cameraError)}
+                  className="gap-2 bg-green-600 hover:bg-green-700"
+                >
+                  <Camera className="h-5 w-5" />
+                  Take photo
+                </Button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="size-full flex flex-col relative z-10">
 
         {/* ── Header ── */}
@@ -348,7 +530,7 @@ If you cannot identify a plant in the image, use "Unknown Plant" for the names a
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate(isGuest ? '/' : '/dashboard')}
                 className="hover:bg-green-50"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -483,6 +665,22 @@ If you cannot identify a plant in the image, use "Unknown Plant" for the names a
                         </motion.div>
                       </motion.div>
 
+                      <div className="mt-4 flex items-center gap-3">
+                        <div className="h-px flex-1 bg-gray-200" />
+                        <span className="text-xs font-medium uppercase tracking-wide text-gray-400">or</span>
+                        <div className="h-px flex-1 bg-gray-200" />
+                      </div>
+
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsCameraOpen(true)}
+                        className="mt-4 w-full gap-2 border-green-200 text-green-700 hover:bg-green-50"
+                      >
+                        <Camera className="h-5 w-5" />
+                        Take a photo with your camera
+                      </Button>
+
                       <input
                         ref={fileInputRef}
                         type="file"
@@ -536,7 +734,7 @@ If you cannot identify a plant in the image, use "Unknown Plant" for the names a
                             >
                               <Sparkles className="w-5 h-5" />
                             </motion.div>
-                            Identification Results
+                            Plant Analysis
                           </h2>
                         </motion.div>
 
@@ -564,26 +762,73 @@ If you cannot identify a plant in the image, use "Unknown Plant" for the names a
                             </div>
                           </motion.div>
                         ) : plantInfo && (
-                          <div className="p-6 space-y-4">
-                            {[
-                              { label: 'Common Name', value: plantInfo.commonName, style: 'text-xl font-bold text-gray-900' },
-                              { label: 'Scientific Name', value: plantInfo.scientificName, style: 'text-lg italic text-gray-700 font-medium' },
-                              { label: 'Family', value: plantInfo.familyName, style: 'text-lg text-gray-700 font-medium' },
-                            ].map((item, i) => (
-                              <motion.div
-                                key={item.label}
-                                className="group hover:bg-green-50/50 p-4 rounded-xl transition-colors cursor-pointer"
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.2 + i * 0.1 }}
-                                whileHover={{ x: 5 }}
-                              >
-                                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
-                                  {item.label}
-                                </p>
-                                <p className={item.style}>{item.value}</p>
-                              </motion.div>
-                            ))}
+                          <div className="p-6 grid gap-6 md:grid-cols-2">
+                            <div>
+                              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500">
+                                Identification
+                              </h3>
+                              <div className="space-y-3">
+                                {[
+                                  { label: 'Common Name', value: plantInfo.commonName, style: 'text-xl font-bold text-gray-900' },
+                                  { label: 'Scientific Name', value: plantInfo.scientificName, style: 'text-lg italic text-gray-700 font-medium' },
+                                  { label: 'Family', value: plantInfo.familyName, style: 'text-lg text-gray-700 font-medium' },
+                                ].map((item, i) => (
+                                  <motion.div
+                                    key={item.label}
+                                    className="group hover:bg-green-50/50 p-4 rounded-xl transition-colors cursor-pointer"
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: 0.2 + i * 0.1 }}
+                                    whileHover={{ x: 5 }}
+                                  >
+                                    <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
+                                      {item.label}
+                                    </p>
+                                    <p className={item.style}>{item.value}</p>
+                                  </motion.div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {diseaseInfo && (
+                              <div className="border-t border-gray-100 pt-6 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+                                <div className="mb-4 flex items-center gap-2">
+                                  <Stethoscope className="h-5 w-5 text-green-600" />
+                                  <h3 className="text-sm font-semibold uppercase tracking-wide text-gray-500">
+                                    Disease Detection
+                                  </h3>
+                                </div>
+                                <div className="space-y-4">
+                                  <span
+                                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                      diseaseInfo.status === 'healthy'
+                                        ? 'bg-green-100 text-green-700'
+                                        : diseaseInfo.status === 'diseased'
+                                          ? 'bg-amber-100 text-amber-800'
+                                          : 'bg-gray-100 text-gray-600'
+                                    }`}
+                                  >
+                                    {diseaseInfo.status === 'healthy'
+                                      ? 'No visible disease'
+                                      : diseaseInfo.status === 'diseased'
+                                        ? 'Disease suspected'
+                                        : 'Uncertain'}
+                                  </span>
+                                  <div>
+                                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                                      Assessment
+                                    </p>
+                                    <p className="mt-1 font-semibold text-gray-900">{diseaseInfo.name}</p>
+                                  </div>
+                                  <p className="text-sm leading-relaxed text-gray-600">
+                                    {diseaseInfo.description}
+                                  </p>
+                                  <p className="text-xs text-gray-500">
+                                    Confidence: <span className="font-medium text-gray-700">{diseaseInfo.confidence}</span>
+                                  </p>
+                                </div>
+                              </div>
+                            )}
                           </div>
                         )}
                       </Card>

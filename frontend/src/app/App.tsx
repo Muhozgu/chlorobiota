@@ -4,9 +4,18 @@ import { AuthPage } from './pages/AuthPage';
 import { Dashboard } from './pages/Dashboard';
 import { PlantIdentifier } from './pages/PlantIdentifier';
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+function ProtectedRoute({
+  children,
+  allowGuest = false,
+}: {
+  children: React.ReactNode;
+  allowGuest?: boolean;
+}) {
   const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
-  return isAuthenticated ? <>{children}</> : <Navigate to="/auth" replace />;
+  const isGuest = localStorage.getItem('isGuest') === 'true';
+  return isAuthenticated || (allowGuest && isGuest)
+    ? <>{children}</>
+    : <Navigate to="/auth" replace />;
 }
 
 export default function App() {
@@ -26,7 +35,7 @@ export default function App() {
         <Route
           path="/identifier"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute allowGuest>
               <PlantIdentifier />
             </ProtectedRoute>
           }

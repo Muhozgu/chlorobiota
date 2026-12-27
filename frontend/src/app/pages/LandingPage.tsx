@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { ChlorobiotoaLogo } from '../components/ChlorobiotoaLogo';
-import { Sparkles, Camera, MessageSquare, Leaf, ArrowRight, CheckCircle2, Zap, Shield, Globe } from 'lucide-react';
+import { Sparkles, Camera, MessageSquare, Leaf, ArrowRight, CheckCircle2, Zap, Shield, Globe, Stethoscope } from 'lucide-react';
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -13,6 +13,11 @@ export function LandingPage() {
       icon: Camera,
       title: 'Instant Identification',
       description: 'Upload any plant photo and get accurate identification in seconds using advanced AI technology.'
+    },
+    {
+      icon: Stethoscope,
+      title: 'Disease Detection',
+      description: 'Check uploaded plant images for visible disease symptoms and receive a clear health assessment.'
     },
     {
       icon: MessageSquare,
