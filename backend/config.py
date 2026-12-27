@@ -22,4 +22,7 @@ TEXT_MODEL = os.getenv("TEXT_MODEL", "llama-3.3-70b-versatile")
 
 MAX_IMAGE_SIZE_MB = 10
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
-HF_INFERENCE_URL = "https://router.huggingface.co/v1/chat/completions"
+HF_INFERENCE_URL = os.getenv(
+    "HF_INFERENCE_URL",
+    "https://router.huggingface.co/v1/chat/completions",
+)

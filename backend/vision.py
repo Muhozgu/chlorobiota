@@ -70,12 +70,12 @@ async def call_hugging_face_vision(
             ) from exc
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Hugging Face returned an error: {status_code}",
+            detail=f"Vision provider returned an error: {status_code}",
         ) from exc
     except httpx.RequestError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Could not connect to Hugging Face. Check your network.",
+            detail="Could not connect to the vision model server. Check the URL and network.",
         ) from exc
 
     try:
