@@ -7,11 +7,11 @@ from groq import AsyncGroq
 
 try:
     from .chat import router as chat_router
-    from .config import GROQ_API_KEY, HF_API_TOKEN, TEXT_MODEL, VISION_MODEL
+    from .config import GEMINI_API_KEY, GROQ_API_KEY, TEXT_MODEL, VISION_MODEL
     from .vision import router as vision_router
 except ImportError:
     from chat import router as chat_router
-    from config import GROQ_API_KEY, HF_API_TOKEN, TEXT_MODEL, VISION_MODEL
+    from config import GEMINI_API_KEY, GROQ_API_KEY, TEXT_MODEL, VISION_MODEL
     from vision import router as vision_router
 
 
@@ -19,16 +19,16 @@ except ImportError:
 async def lifespan(app: FastAPI):
     """Create shared model clients for the application lifetime."""
     app.state.groq_client = AsyncGroq(api_key=GROQ_API_KEY)
-    app.state.hf_client = httpx.AsyncClient(
+    app.state.google_client = httpx.AsyncClient(
         headers={
-            "Authorization": f"Bearer {HF_API_TOKEN}",
+            "x-goog-api-key": GEMINI_API_KEY,
             "Content-Type": "application/json",
         },
         timeout=60.0,
     )
     yield
     await app.state.groq_client.close()
-    await app.state.hf_client.aclose()
+    await app.state.google_client.aclose()
 
 
 app = FastAPI(
@@ -60,7 +60,7 @@ async def health():
         "status": "ok",
         "model": VISION_MODEL,
         "vision_model": VISION_MODEL,
-        "vision_provider": "huggingface",
+        "vision_provider": "google-ai-studio",
         "text_model": TEXT_MODEL,
         "text_provider": "groq",
     }

@@ -8,11 +8,11 @@ from groq import APIConnectionError, APIStatusError, RateLimitError
 try:
     from .config import TEXT_MODEL
     from .schemas import ChatRequest, ChatResponse, StartSessionResponse
-    from .vision import call_hugging_face_vision, read_and_encode_image
+    from .vision import call_google_ai_studio_vision, read_and_encode_image
 except ImportError:
     from config import TEXT_MODEL
     from schemas import ChatRequest, ChatResponse, StartSessionResponse
-    from vision import call_hugging_face_vision, read_and_encode_image
+    from vision import call_google_ai_studio_vision, read_and_encode_image
 
 
 router = APIRouter()
@@ -54,18 +54,11 @@ async def chat_message(body: ChatRequest, request: Request):
         )
 
     if session.vision_result is None:
-        user_content = [
-            {
-                "type": "image_url",
-                "image_url": {
-                    "url": f"data:{session.media_type};base64,{session.image_b64}"
-                },
-            },
-            {"type": "text", "text": body.question},
-        ]
-        answer, _, _, _ = await call_hugging_face_vision(
-            request.app.state.hf_client,
-            [{"role": "user", "content": user_content}],
+        answer, _, _, _ = await call_google_ai_studio_vision(
+            request.app.state.google_client,
+            session.image_b64,
+            session.media_type,
+            body.question,
         )
         session.vision_result = answer
         session.turn = 1

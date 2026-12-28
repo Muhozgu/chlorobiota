@@ -10,19 +10,19 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 if not GROQ_API_KEY:
     raise RuntimeError("GROQ_API_KEY is not set. Check your .env file.")
 
-HF_API_TOKEN = os.getenv("HF_API_TOKEN")
-if not HF_API_TOKEN:
-    raise RuntimeError("HF_API_TOKEN is not set. Check your .env file.")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if not GEMINI_API_KEY:
+    raise RuntimeError("GEMINI_API_KEY is not set. Check your .env file.")
 
 VISION_MODEL = (
     os.getenv("VISION_MODEL", "").strip()
-    or "meta-llama/Llama-3.2-11B-Vision-Instruct"
+    or "gemma-4-26b-a4b-it"
 )
 TEXT_MODEL = os.getenv("TEXT_MODEL", "llama-3.3-70b-versatile")
 
 MAX_IMAGE_SIZE_MB = 10
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
-HF_INFERENCE_URL = os.getenv(
-    "HF_INFERENCE_URL",
-    "https://router.huggingface.co/v1/chat/completions",
+GEMINI_API_URL = os.getenv(
+    "GEMINI_API_URL",
+    "https://generativelanguage.googleapis.com/v1beta",
 )

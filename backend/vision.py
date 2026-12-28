@@ -1,5 +1,4 @@
 import base64
-from typing import Any
 
 import httpx
 from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, status
@@ -7,7 +6,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile, s
 try:
     from .config import (
         ALLOWED_MIME_TYPES,
-        HF_INFERENCE_URL,
+        GEMINI_API_URL,
         MAX_IMAGE_SIZE_MB,
         VISION_MODEL,
     )
@@ -15,7 +14,7 @@ try:
 except ImportError:
     from config import (
         ALLOWED_MIME_TYPES,
-        HF_INFERENCE_URL,
+        GEMINI_API_URL,
         MAX_IMAGE_SIZE_MB,
         VISION_MODEL,
     )
@@ -45,19 +44,35 @@ async def read_and_encode_image(file: UploadFile) -> tuple[str, str]:
     return base64.standard_b64encode(image_bytes).decode("utf-8"), file.content_type
 
 
-async def call_hugging_face_vision(
+async def call_google_ai_studio_vision(
     client: httpx.AsyncClient,
-    messages: list[dict[str, Any]],
+    image_b64: str,
+    media_type: str,
+    prompt: str,
 ) -> tuple[str, int, int, int]:
-    """Send a multimodal request to the configured Hugging Face vision model."""
+    """Send an image and prompt to Gemma through Google AI Studio."""
+    url = f"{GEMINI_API_URL.rstrip('/')}/models/{VISION_MODEL}:generateContent"
     try:
         response = await client.post(
-            HF_INFERENCE_URL,
+            url,
             json={
-                "model": VISION_MODEL,
-                "messages": messages,
-                "max_tokens": 1024,
-                "temperature": 0.7,
+                "contents": [
+                    {
+                        "parts": [
+                            {
+                                "inline_data": {
+                                    "mime_type": media_type,
+                                    "data": image_b64,
+                                },
+                            },
+                            {"text": prompt},
+                        ],
+                    }
+                ],
+                "generationConfig": {
+                    "maxOutputTokens": 1024,
+                    "temperature": 0.7,
+                },
             },
         )
         response.raise_for_status()
@@ -66,11 +81,11 @@ async def call_hugging_face_vision(
         if status_code == 429:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Hugging Face rate limit exceeded. Please wait and retry.",
+                detail="Google AI Studio rate limit exceeded. Please wait and retry.",
             ) from exc
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"Vision provider returned an error: {status_code}",
+            detail=f"Google AI Studio returned an error: {status_code}",
         ) from exc
     except httpx.RequestError as exc:
         raise HTTPException(
@@ -83,24 +98,27 @@ async def call_hugging_face_vision(
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Hugging Face returned invalid JSON.",
+            detail="Google AI Studio returned invalid JSON.",
         ) from exc
 
     try:
-        content = data["choices"][0]["message"]["content"]
-        if not isinstance(content, str):
+        parts = data["candidates"][0]["content"]["parts"]
+        content = "".join(
+            part["text"] for part in parts if isinstance(part.get("text"), str)
+        )
+        if not content:
             raise TypeError
-        usage = data.get("usage", {})
+        usage = data.get("usageMetadata", {})
         return (
             content,
-            usage.get("prompt_tokens", 0),
-            usage.get("completion_tokens", 0),
-            usage.get("total_tokens", 0),
+            usage.get("promptTokenCount", 0),
+            usage.get("candidatesTokenCount", 0),
+            usage.get("totalTokenCount", 0),
         )
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Hugging Face returned an invalid response.",
+            detail="Google AI Studio returned an invalid response.",
         ) from exc
 
 
@@ -111,8 +129,8 @@ async def call_hugging_face_vision(
     responses={
         413: {"model": ErrorResponse, "description": "Image too large"},
         415: {"model": ErrorResponse, "description": "Unsupported image type"},
-        429: {"model": ErrorResponse, "description": "Hugging Face rate limit exceeded"},
-        502: {"model": ErrorResponse, "description": "Hugging Face API error"},
+        429: {"model": ErrorResponse, "description": "Google AI Studio rate limit exceeded"},
+        502: {"model": ErrorResponse, "description": "Google AI Studio API error"},
     },
 )
 async def analyze_image(
@@ -123,27 +141,15 @@ async def analyze_image(
         description="The question or instruction for the model.",
     ),
 ):
-    """Analyze an image with the configured Hugging Face vision model."""
+    """Analyze an image with the configured Google AI Studio vision model."""
     image_b64, media_type = await read_and_encode_image(image)
-    messages = [
-        {
-            "role": "user",
-            "content": [
-                {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": f"data:{media_type};base64,{image_b64}",
-                    },
-                },
-                {"type": "text", "text": prompt},
-            ],
-        }
-    ]
 
     analysis, prompt_tokens, completion_tokens, total_tokens = (
-        await call_hugging_face_vision(
-            request.app.state.hf_client,
-            messages,
+        await call_google_ai_studio_vision(
+            request.app.state.google_client,
+            image_b64,
+            media_type,
+            prompt,
         )
     )
     return AnalysisResponse(
