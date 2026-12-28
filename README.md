@@ -146,7 +146,10 @@ Create a `.env` file in the root directory:
 
 ```env
 PORT=8000
-GROQ-API-KEY=your_qroq_api_key
+GROQ_API_KEY=your_groq_api_key
+GEMINI_API_KEY=your_google_ai_studio_api_key
+VISION_MODEL=gemma-4-26b-a4b-it
+TEXT_MODEL=llama-3.3-70b-versatile
 ```
 
 ---
