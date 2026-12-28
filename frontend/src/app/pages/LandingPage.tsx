@@ -84,17 +84,17 @@ export function LandingPage() {
           transition={{ type: "spring", damping: 20 }}
           className="bg-white/80 backdrop-blur-md border-b border-green-100"
         >
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
             <motion.div
               className="flex items-center gap-3"
               whileHover={{ scale: 1.02 }}
             >
               <ChlorobiotoaLogo className="w-10 h-10" />
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent">
+                <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent">
                   Chlorobiota
                 </h1>
-                <p className="text-xs text-gray-500">AI-Powered Plant Identification</p>
+                <p className="hidden sm:block text-xs text-gray-500">AI-Powered Plant Identification</p>
               </div>
             </motion.div>
             <motion.div
@@ -104,9 +104,10 @@ export function LandingPage() {
             >
               <Button
                 onClick={() => navigate('/auth')}
-                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 px-4 sm:px-6"
               >
-                Get Started
+                <span className="hidden sm:inline">Get Started</span>
+                <span className="sm:hidden">Start</span>
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </motion.div>
@@ -114,8 +115,8 @@ export function LandingPage() {
         </motion.header>
 
         {/* Hero Section */}
-        <section className="max-w-7xl mx-auto px-6 py-20">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               animate={{ opacity: 1, x: 0 }}
@@ -137,7 +138,7 @@ export function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight"
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight"
               >
                 Discover the
                 <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent"> Green World </span>
@@ -148,7 +149,7 @@ export function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="text-xl text-gray-600 mb-8 leading-relaxed"
+                className="text-lg sm:text-xl text-gray-600 mb-8 leading-relaxed"
               >
                 Identify any plant instantly with our AI-powered recognition system. Get expert care advice, learn about habitats, and become a plant expert.
               </motion.p>
@@ -180,7 +181,7 @@ export function LandingPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8 }}
-                className="mt-8 flex items-center gap-6 text-sm text-gray-600"
+                className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-gray-600"
               >
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-green-600" />
@@ -210,7 +211,7 @@ export function LandingPage() {
                     ease: "easeInOut"
                   }}
                 >
-                  <Card className="bg-white/90 backdrop-blur p-8 shadow-2xl border-0">
+                  <Card className="bg-white/90 backdrop-blur p-4 sm:p-8 shadow-2xl border-0">
                     <div className="aspect-square bg-gradient-to-br from-green-100 to-emerald-100 rounded-2xl flex items-center justify-center overflow-hidden relative">
                       <motion.div
                         className="absolute inset-0"
@@ -228,7 +229,7 @@ export function LandingPage() {
                           ease: "linear"
                         }}
                       />
-                      <ChlorobiotoaLogo className="w-48 h-48 relative z-10" />
+                      <ChlorobiotoaLogo className="w-32 h-32 sm:w-48 sm:h-48 relative z-10" />
                     </div>
                   </Card>
                 </motion.div>
@@ -238,7 +239,7 @@ export function LandingPage() {
                   initial={{ opacity: 0, x: -50 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 1 }}
-                  className="absolute -left-8 top-1/4 bg-white rounded-xl shadow-lg p-4 max-w-[200px]"
+                  className="hidden sm:block absolute -left-8 top-1/4 bg-white rounded-xl shadow-lg p-4 max-w-[200px]"
                   whileHover={{ scale: 1.05 }}
                 >
                   <div className="flex items-center gap-3">
@@ -256,7 +257,7 @@ export function LandingPage() {
                   initial={{ opacity: 0, x: 50 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 1.2 }}
-                  className="absolute -right-8 bottom-1/4 bg-white rounded-xl shadow-lg p-4 max-w-[200px]"
+                  className="hidden sm:block absolute -right-8 bottom-1/4 bg-white rounded-xl shadow-lg p-4 max-w-[200px]"
                   whileHover={{ scale: 1.05 }}
                 >
                   <div className="flex items-center gap-3">
@@ -275,18 +276,18 @@ export function LandingPage() {
         </section>
 
         {/* Features Section */}
-        <section className="max-w-7xl mx-auto px-6 py-20">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-10 sm:mb-16"
           >
-            <h3 className="text-4xl font-bold text-gray-900 mb-4">
+            <h3 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
               Everything You Need to Know About Plants
             </h3>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto">
               Powerful features designed to make plant identification and learning effortless
             </p>
           </motion.div>
@@ -314,7 +315,7 @@ export function LandingPage() {
         </section>
 
         {/* CTA Section */}
-        <section className="max-w-7xl mx-auto px-6 py-20">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -322,7 +323,7 @@ export function LandingPage() {
             transition={{ duration: 0.6 }}
           >
             <Card className="bg-gradient-to-r from-green-600 to-emerald-600 border-0 shadow-2xl overflow-hidden">
-              <div className="p-12 md:p-16 text-center text-white relative">
+              <div className="p-8 sm:p-12 md:p-16 text-center text-white relative">
                 <motion.div
                   className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl"
                   animate={{
@@ -334,10 +335,10 @@ export function LandingPage() {
                     repeat: Infinity,
                   }}
                 />
-                <h3 className="text-4xl md:text-5xl font-bold mb-6 relative z-10">
+                <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6 relative z-10">
                   Ready to Explore the Plant Kingdom?
                 </h3>
-                <p className="text-xl mb-8 text-green-100 max-w-2xl mx-auto relative z-10">
+                <p className="text-lg sm:text-xl mb-8 text-green-100 max-w-2xl mx-auto relative z-10">
                   Join thousands of plant enthusiasts discovering and learning about plants every day
                 </p>
                 <Button
@@ -355,13 +356,13 @@ export function LandingPage() {
 
         {/* Footer */}
         <footer className="border-t border-green-100 bg-white/50 backdrop-blur mt-20">
-          <div className="max-w-7xl mx-auto px-6 py-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <ChlorobiotoaLogo className="w-8 h-8" />
                 <span className="text-sm text-gray-600">© 2026 Chlorobiota. All rights reserved.</span>
               </div>
-              <div className="flex gap-6 text-sm text-gray-600">
+              <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-600">
                 <a href="#" className="hover:text-green-600 transition-colors">Privacy Policy</a>
                 <a href="#" className="hover:text-green-600 transition-colors">Terms of Service</a>
                 <a href="#" className="hover:text-green-600 transition-colors">Contact</a>

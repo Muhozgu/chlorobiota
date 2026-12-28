@@ -18,7 +18,11 @@ VISION_MODEL = (
     os.getenv("VISION_MODEL", "").strip()
     or "gemma-4-26b-a4b-it"
 )
-TEXT_MODEL = os.getenv("TEXT_MODEL", "llama-3.3-70b-versatile")
+TEXT_MODEL = os.getenv("TEXT_MODEL", "openai/gpt-oss-20b")
+GROQ_VISION_MODEL = os.getenv(
+    "GROQ_VISION_MODEL",
+    "qwen/qwen3.8-27b",
+)
 
 MAX_IMAGE_SIZE_MB = 10
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}

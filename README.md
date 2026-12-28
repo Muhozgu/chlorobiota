@@ -149,7 +149,8 @@ PORT=8000
 GROQ_API_KEY=your_groq_api_key
 GEMINI_API_KEY=your_google_ai_studio_api_key
 VISION_MODEL=gemma-4-26b-a4b-it
-TEXT_MODEL=llama-3.3-70b-versatile
+GROQ_VISION_MODEL=qwen/qwen3.8-27b
+TEXT_MODEL=openai/gpt-oss-20b
 ```
 
 ---

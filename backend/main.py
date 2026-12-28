@@ -7,11 +7,23 @@ from groq import AsyncGroq
 
 try:
     from .chat import router as chat_router
-    from .config import GEMINI_API_KEY, GROQ_API_KEY, TEXT_MODEL, VISION_MODEL
+    from .config import (
+        GEMINI_API_KEY,
+        GROQ_API_KEY,
+        GROQ_VISION_MODEL,
+        TEXT_MODEL,
+        VISION_MODEL,
+    )
     from .vision import router as vision_router
 except ImportError:
     from chat import router as chat_router
-    from config import GEMINI_API_KEY, GROQ_API_KEY, TEXT_MODEL, VISION_MODEL
+    from config import (
+        GEMINI_API_KEY,
+        GROQ_API_KEY,
+        GROQ_VISION_MODEL,
+        TEXT_MODEL,
+        VISION_MODEL,
+    )
     from vision import router as vision_router
 
 
@@ -43,7 +55,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "https://chlorobiota.vercel.app",
+        # "https://chlorobiota.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -61,6 +73,8 @@ async def health():
         "model": VISION_MODEL,
         "vision_model": VISION_MODEL,
         "vision_provider": "google-ai-studio",
+        "vision_fallback_model": GROQ_VISION_MODEL,
+        "vision_fallback_provider": "groq",
         "text_model": TEXT_MODEL,
         "text_provider": "groq",
     }

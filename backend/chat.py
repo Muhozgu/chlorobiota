@@ -8,11 +8,19 @@ from groq import APIConnectionError, APIStatusError, RateLimitError
 try:
     from .config import TEXT_MODEL
     from .schemas import ChatRequest, ChatResponse, StartSessionResponse
-    from .vision import call_google_ai_studio_vision, read_and_encode_image
+    from .vision import (
+        call_google_ai_studio_vision,
+        call_groq_vision,
+        read_and_encode_image,
+    )
 except ImportError:
     from config import TEXT_MODEL
     from schemas import ChatRequest, ChatResponse, StartSessionResponse
-    from vision import call_google_ai_studio_vision, read_and_encode_image
+    from vision import (
+        call_google_ai_studio_vision,
+        call_groq_vision,
+        read_and_encode_image,
+    )
 
 
 router = APIRouter()
@@ -54,12 +62,22 @@ async def chat_message(body: ChatRequest, request: Request):
         )
 
     if session.vision_result is None:
-        answer, _, _, _ = await call_google_ai_studio_vision(
-            request.app.state.google_client,
-            session.image_b64,
-            session.media_type,
-            body.question,
-        )
+        try:
+            answer, _, _, _ = await call_google_ai_studio_vision(
+                request.app.state.google_client,
+                session.image_b64,
+                session.media_type,
+                body.question,
+            )
+        except HTTPException as exc:
+            if exc.status_code != status.HTTP_503_SERVICE_UNAVAILABLE:
+                raise
+            answer = await call_groq_vision(
+                request.app.state.groq_client,
+                session.image_b64,
+                session.media_type,
+                body.question,
+            )
         session.vision_result = answer
         session.turn = 1
         return ChatResponse(

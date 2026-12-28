@@ -110,20 +110,20 @@ export function Dashboard() {
           transition={{ type: "spring", damping: 20 }}
           className="bg-white/80 backdrop-blur-md border-b border-green-100 sticky top-0 z-20"
         >
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
             <motion.div
               className="flex items-center gap-3"
               whileHover={{ scale: 1.02 }}
             >
               <ChlorobiotoaLogo className="w-10 h-10" />
               <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent">
+                <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent">
                   Chlorobiota
                 </h1>
                 <p className="text-xs text-gray-500">Dashboard</p>
               </div>
             </motion.div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 sm:gap-3">
               <Button
                 variant="ghost"
                 size="icon"
@@ -134,23 +134,23 @@ export function Dashboard() {
               <Button
                 variant="ghost"
                 onClick={handleLogout}
-                className="gap-2 hover:bg-red-50 hover:text-red-600"
+                className="gap-2 px-2 sm:px-4 hover:bg-red-50 hover:text-red-600"
               >
                 <LogOut className="w-4 h-4" />
-                Logout
+                <span className="hidden sm:inline">Logout</span>
               </Button>
             </div>
           </div>
         </motion.header>
 
-        <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           {/* Welcome Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="mb-8"
           >
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
               Welcome back, Plant Explorer! 🌿
             </h2>
             <p className="text-gray-600">Ready to discover more plants today?</p>

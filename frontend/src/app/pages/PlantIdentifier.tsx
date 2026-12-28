@@ -402,7 +402,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="size-full bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 relative overflow-hidden">
+    <div className="min-h-dvh bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 relative overflow-x-hidden">
 
       {/* Animated background blobs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -516,7 +516,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
         )}
       </AnimatePresence>
 
-      <div className="size-full flex flex-col relative z-10">
+      <div className="min-h-dvh flex flex-col relative z-10">
 
         {/* ── Header ── */}
         <motion.header
@@ -525,8 +525,8 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
           transition={{ type: 'spring', damping: 20, stiffness: 200 }}
           className="bg-white/80 backdrop-blur-md border-b border-green-100 sticky top-0 z-20 shadow-sm"
         >
-          <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0">
               <Button
                 variant="ghost"
                 size="icon"
@@ -548,10 +548,10 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
                   <ChlorobiotoaLogo className="w-10 h-10" />
                 </motion.div>
                 <div>
-                  <h1 className="text-2xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent">
+                  <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-green-700 to-emerald-600 bg-clip-text text-transparent">
                     Chlorobiota
                   </h1>
-                  <p className="text-xs text-gray-500">AI-Powered Plant Identification</p>
+                  <p className="hidden sm:block text-xs text-gray-500">AI-Powered Plant Identification</p>
                 </div>
               </motion.div>
             </div>
@@ -568,12 +568,12 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
         </motion.header>
 
         {/* ── Main ── */}
-        <div className="flex-1 overflow-hidden">
-          <div className="max-w-7xl mx-auto h-full p-6">
-            <div className="h-full grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div className="flex-1 overflow-visible lg:overflow-hidden">
+          <div className="max-w-7xl mx-auto h-full p-4 sm:p-6">
+            <div className="h-full grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
 
               {/* ── Left Panel ── */}
-              <div className="lg:col-span-2 flex flex-col gap-6 overflow-auto">
+              <div className="lg:col-span-2 flex flex-col gap-4 sm:gap-6 overflow-visible lg:overflow-auto">
 
                 {/* Upload card */}
                 <motion.div
@@ -582,7 +582,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
                   transition={{ delay: 0.1, type: 'spring', damping: 20 }}
                 >
                   <Card className="overflow-hidden shadow-lg border-0 bg-white/90 backdrop-blur">
-                    <div className="p-6">
+                    <div className="p-4 sm:p-6">
                       <motion.div
                         className="flex items-center justify-between mb-4"
                         initial={{ opacity: 0 }}
@@ -629,7 +629,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
                               <img
                                 src={uploadedImage}
                                 alt="Uploaded plant"
-                                className="w-full h-80 object-cover"
+                                className="w-full h-56 sm:h-80 object-cover"
                               />
                               <motion.div
                                 className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center"
@@ -647,7 +647,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
                               </motion.div>
                             </motion.div>
                           ) : (
-                            <div className="p-12 flex flex-col items-center gap-4">
+                            <div className="p-8 sm:p-12 flex flex-col items-center gap-4">
                               <motion.div
                                 className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center"
                                 animate={{ y: isDragging ? -10 : 0, scale: isDragging ? 1.1 : 1 }}
@@ -839,7 +839,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
 
               {/* ── Right Panel: Chat ── */}
               <motion.div
-                className="lg:col-span-3 flex flex-col min-h-0"
+                className="lg:col-span-3 flex flex-col min-h-[65dvh] lg:min-h-0"
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2, type: 'spring', damping: 20 }}
@@ -848,7 +848,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
 
                   {/* Chat header */}
                   <motion.div
-                    className="bg-gradient-to-r from-green-600 to-emerald-600 p-6 text-white flex-shrink-0"
+                    className="bg-gradient-to-r from-green-600 to-emerald-600 p-4 sm:p-6 text-white flex-shrink-0"
                     initial={{ y: -50 }}
                     animate={{ y: 0 }}
                     transition={{ type: 'spring', damping: 15 }}
@@ -864,10 +864,10 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
 
                   {/* Messages */}
                   <ScrollArea className="flex-1 min-h-0">
-                    <div className="p-6">
+                    <div className="p-4 sm:p-6">
                       {chatMessages.length === 0 && !plantInfo ? (
                         <motion.div
-                          className="h-full flex flex-col items-center justify-center text-center p-12"
+                          className="h-full flex flex-col items-center justify-center text-center p-6 sm:p-12"
                           initial={{ opacity: 0, scale: 0.9 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: 0.4 }}
@@ -925,7 +925,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
                                   </motion.div>
                                 )}
                                 <motion.div
-                                  className={`max-w-[75%] rounded-2xl px-5 py-3 ${
+                                  className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 sm:px-5 py-3 ${
                                     message.role === 'user'
                                       ? 'bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-md'
                                       : 'bg-gray-100 text-gray-800 shadow-sm'
@@ -1014,7 +1014,7 @@ Use "diseased" when visible symptoms suggest a disease, "healthy" when no visibl
 
                   {/* Input bar */}
                   <motion.div
-                    className="p-6 border-t border-gray-100 bg-gray-50/50 flex-shrink-0"
+                    className="p-4 sm:p-6 border-t border-gray-100 bg-gray-50/50 flex-shrink-0"
                     initial={{ y: 50 }}
                     animate={{ y: 0 }}
                     transition={{ type: 'spring', damping: 20 }}

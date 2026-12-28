@@ -124,8 +124,20 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    min-width: 320px;
+    min-height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground;
+    min-width: 320px;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  #root {
+    min-height: 100dvh;
   }
 
   /**

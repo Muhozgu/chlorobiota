@@ -67,7 +67,7 @@ export function AuthPage() {
         <motion.header
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="p-6"
+          className="p-4 sm:p-6"
         >
           <Button
             variant="ghost"
@@ -80,7 +80,7 @@ export function AuthPage() {
         </motion.header>
 
         {/* Auth Form */}
-        <div className="flex-1 flex items-center justify-center px-6 py-12">
+        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -89,7 +89,7 @@ export function AuthPage() {
           >
             <Card className="bg-white/90 backdrop-blur border-0 shadow-2xl overflow-hidden">
               {/* Logo Section */}
-              <div className="bg-gradient-to-r from-green-600 to-emerald-600 p-8 text-center">
+              <div className="bg-gradient-to-r from-green-600 to-emerald-600 p-6 sm:p-8 text-center">
                 <motion.div
                   className="flex justify-center mb-4"
                   whileHover={{ scale: 1.1, rotate: 5 }}
@@ -103,7 +103,7 @@ export function AuthPage() {
                 <p className="text-green-100 text-sm">Welcome to plant discovery</p>
               </div>
 
-              <div className="p-8">
+              <div className="p-5 sm:p-8">
                 {/* Tabs */}
                 <div className="flex gap-2 mb-8 bg-gray-100 p-1 rounded-xl">
                   <button
